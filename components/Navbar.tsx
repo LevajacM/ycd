@@ -9,7 +9,13 @@ const Navbar = async () => {
     <header className='px-5 py-3 bg-white shadow-sm font-work-sans'>
       <nav className='flex justify-between items-center'>
         <Link href='/'>
-          <Image src='/logo.png' alt='logo image' width={50} height={20} />
+          <Image
+            src='/logo.png'
+            alt='logo image'
+            width={50}
+            height={20}
+            className='h-auto w-auto'
+          />
         </Link>
         <div className='flex items-center gap-5 '>
           {session && session?.user ? (

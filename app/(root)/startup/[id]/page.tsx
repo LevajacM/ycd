@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ID_QUERY } from '@/sanity/lib/queries';
+import { ID_QUERY, PLAYLIST_BY_SLUG_QUERY } from '@/sanity/lib/queries';
 import { client } from '@/sanity/lib/client';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -8,6 +8,7 @@ import Image from 'next/image';
 import markdownit from 'markdown-it';
 import { Skeleton } from '@/components/ui/skeleton';
 import View from '@/components/View';
+import StartupCard, { StartupTypeCard } from '@/components/StartupCard';
 
 const md = markdownit();
 // PPR
@@ -16,12 +17,20 @@ export const experimental_ppr = true;
 const StartupPage = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
 
-  // const { data: post } = await sanityFetch({ query: ID_QUERY, params });
+  // PARALLEL REQUEST
 
-  const post = await client.fetch(ID_QUERY, { id });
+  const [post, { select: bestStartups }] = await Promise.all([
+    client.fetch(ID_QUERY, { id }),
+    client.fetch(PLAYLIST_BY_SLUG_QUERY, {
+      slug: 'best',
+    }),
+  ]);
+
   if (!post) return notFound();
 
   const parsedPitchContent = md.render(post?.pitch || '');
+
+  console.log(bestStartups);
 
   return (
     <div>
@@ -72,6 +81,18 @@ const StartupPage = async ({ params }: { params: Promise<{ id: string }> }) => {
         <hr className='divider' />
 
         {/* editor selected */}
+        {bestStartups?.length > 0 && (
+          <div className='max-w-4xl mx-auto'>
+            <p className='text-30-semibold'>Best Startups</p>
+
+            <ul className='mt-7 card_grid-sm'>
+              {bestStartups.map((item: StartupTypeCard, i: number) => (
+                <StartupCard key={i} post={item} />
+              ))}
+            </ul>
+          </div>
+        )}
+
         <Suspense fallback={<Skeleton className='view_skeleton' />}>
           <View id={id} />
         </Suspense>
